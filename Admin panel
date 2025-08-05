@@ -1,0 +1,306 @@
+-- CONFIG
+local KEY = "ROBLEXBRO725"
+local LINK = "https://link-target.net/1378453/6ueNElFsRk1F"
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+
+-- GUI Setup
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+gui.Name = "AdminPanel"
+gui.ResetOnSpawn = false
+
+-- Key Frame
+local keyFrame = Instance.new("Frame", gui)
+keyFrame.Size = UDim2.new(0, 250, 0, 180)
+keyFrame.Position = UDim2.new(0.5, -125, 0.5, -90)
+keyFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+keyFrame.Active = true
+keyFrame.Draggable = true
+Instance.new("UICorner", keyFrame).CornerRadius = UDim.new(0, 10)
+Instance.new("UIStroke", keyFrame).Color = Color3.fromRGB(255,255,255)
+
+local title = Instance.new("TextLabel", keyFrame)
+title.Size = UDim2.new(1, 0, 0, 30)
+title.Text = "🔐 Enter Key"
+title.TextColor3 = Color3.new(1,1,1)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+
+local input = Instance.new("TextBox", keyFrame)
+input.PlaceholderText = "Enter Key"
+input.Size = UDim2.new(0.9, 0, 0, 35)
+input.Position = UDim2.new(0.05, 0, 0, 40)
+input.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+input.TextColor3 = Color3.new(1,1,1)
+input.Font = Enum.Font.Gotham
+input.TextSize = 14
+Instance.new("UICorner", input).CornerRadius = UDim.new(0, 8)
+
+local submit = Instance.new("TextButton", keyFrame)
+submit.Text = "✅ Submit"
+submit.Size = UDim2.new(0.9, 0, 0, 35)
+submit.Position = UDim2.new(0.05, 0, 0, 85)
+submit.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+submit.TextColor3 = Color3.new(1,1,1)
+submit.Font = Enum.Font.GothamBold
+submit.TextSize = 14
+Instance.new("UICorner", submit).CornerRadius = UDim.new(0, 8)
+
+local getLink = Instance.new("TextButton", keyFrame)
+getLink.Text = "🌐 Get Key"
+getLink.Size = UDim2.new(0.9, 0, 0, 30)
+getLink.Position = UDim2.new(0.05, 0, 0, 130)
+getLink.BackgroundColor3 = Color3.fromRGB(60,60,60)
+getLink.TextColor3 = Color3.new(1,1,1)
+getLink.Font = Enum.Font.Gotham
+getLink.TextSize = 14
+Instance.new("UICorner", getLink).CornerRadius = UDim.new(0, 6)
+
+getLink.MouseButton1Click:Connect(function()
+    setclipboard(LINK)
+    getLink.Text = "📋 Copied!"
+end)
+
+-- Admin Panel (hidden by default)
+local panel = Instance.new("Frame", gui)
+panel.Size = UDim2.new(0, 250, 0, 300)
+panel.Position = UDim2.new(0.05, 0, 0.3, 0)
+panel.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+panel.Visible = false
+panel.Active = true
+panel.Draggable = true
+Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 10)
+Instance.new("UIStroke", panel).Color = Color3.fromRGB(255, 255, 255)
+
+-- Minimize Button
+local minBtn = Instance.new("TextButton", panel)
+minBtn.Text = "-"
+minBtn.Size = UDim2.new(0, 25, 0, 25)
+minBtn.Position = UDim2.new(1, -30, 0, 5)
+minBtn.BackgroundColor3 = Color3.fromRGB(100, 0, 0)
+minBtn.TextColor3 = Color3.new(1,1,1)
+minBtn.Font = Enum.Font.GothamBold
+minBtn.TextSize = 16
+Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 6)
+
+local panelTitle = Instance.new("TextLabel", panel)
+panelTitle.Text = "Admin Panel"
+panelTitle.Size = UDim2.new(1, -30, 0, 30)
+panelTitle.Position = UDim2.new(0, 10, 0, 5)
+panelTitle.TextColor3 = Color3.new(1,1,1)
+panelTitle.BackgroundTransparency = 1
+panelTitle.Font = Enum.Font.GothamBold
+panelTitle.TextSize = 18
+
+local contentY = 40
+local function addToggle(text, onFunc, offFunc)
+    local toggle = Instance.new("TextButton", panel)
+    toggle.Size = UDim2.new(0.9, 0, 0, 35)
+    toggle.Position = UDim2.new(0.05, 0, 0, contentY)
+    toggle.Text = text .. ": OFF"
+    toggle.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    toggle.TextColor3 = Color3.new(1,1,1)
+    toggle.Font = Enum.Font.Gotham
+    toggle.TextSize = 14
+    Instance.new("UICorner", toggle).CornerRadius = UDim.new(0, 8)
+    local state = false
+
+    toggle.MouseButton1Click:Connect(function()
+        state = not state
+        toggle.Text = text .. ": " .. (state and "ON" or "OFF")
+        if state then onFunc() else offFunc() end
+    end)
+    contentY += 40
+end
+
+-- ESP
+local espObjects = {}
+local function enableESP()
+    for _, p in pairs(Players:GetPlayers()) do
+        if p ~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+            local box = Instance.new("BoxHandleAdornment")
+            box.Adornee = p.Character.HumanoidRootPart
+            box.Size = Vector3.new(4, 6, 2)
+            box.Color3 = Color3.fromRGB(0, 255, 0)
+            box.Transparency = 0.3
+            box.ZIndex = 5
+            box.AlwaysOnTop = true
+            box.Parent = p.Character
+            table.insert(espObjects, box)
+        end
+    end
+end
+
+local function disableESP()
+    for _, b in pairs(espObjects) do
+        b:Destroy()
+    end
+    espObjects = {}
+end
+
+-- Noclip
+local noclipConn
+local function enableNoclip()
+    noclipConn = RunService.Stepped:Connect(function()
+        for _, part in pairs(player.Character:GetDescendants()) do
+            if part:IsA("BasePart") then part.CanCollide = false end
+        end
+    end)
+end
+
+local function disableNoclip()
+    if noclipConn then noclipConn:Disconnect() end
+end
+
+-- Infinite Jump
+local jumpConn
+local function enableJump()
+    jumpConn = UserInputService.JumpRequest:Connect(function()
+        if player.Character and player.Character:FindFirstChild("Humanoid") then
+            player.Character.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+    end)
+end
+
+local function disableJump()
+    if jumpConn then jumpConn:Disconnect() end
+end
+
+-- Wallhack
+local function enableWallhack()
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and not v:IsDescendantOf(player.Character) then
+            v.LocalTransparencyModifier = 0.8
+        end
+    end
+end
+
+local function disableWallhack()
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") then
+            v.LocalTransparencyModifier = 0
+        end
+    end
+end
+
+-- Add Toggles
+addToggle("ESP", enableESP, disableESP)
+addToggle("Noclip", enableNoclip, disableNoclip)
+addToggle("Inf Jump", enableJump, disableJump)
+addToggle("Wallhack", enableWallhack, disableWallhack)
+
+-- Minimize behavior
+local minimized = false
+minBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    for _, c in pairs(panel:GetChildren()) do
+        if c:IsA("TextButton") and c ~= minBtn then
+            c.Visible = not minimized
+        end
+    end
+end)
+
+-- Key submit
+submit.MouseButton1Click:Connect(function()
+    if input.Text == KEY then
+        keyFrame.Visible = false
+        panel.Visible = true
+    else
+        submit.Text = "❌ Wrong Key"
+        wait(1)
+        submit.Text = "✅ Submit"
+    end
+end)
+-- Create a green draggable dot when minimized
+local miniDot = Instance.new("TextButton", gui)
+miniDot.Size = UDim2.new(0, 30, 0, 30)
+miniDot.Position = panel.Position + UDim2.new(0, 200, 0, 0) -- slight offset
+miniDot.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+miniDot.Text = ""
+miniDot.Visible = false
+miniDot.Active = true
+miniDot.Draggable = true
+Instance.new("UICorner", miniDot).CornerRadius = UDim.new(1, 0)
+Instance.new("UIStroke", miniDot).Color = Color3.new(1,1,1)
+
+-- Update the minimize function to toggle between panel and dot
+minBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    panel.Visible = not minimized
+    miniDot.Visible = minimized
+end)
+
+-- When clicking the dot, restore panel
+miniDot.MouseButton1Click:Connect(function()
+    minimized = false
+    panel.Visible = true
+    miniDot.Visible = false
+end)
+-- // Float / Airwalk
+local airwalkPart, airwalkConn
+local function enableAirwalk()
+    local char = player.Character or player.CharacterAdded:Wait()
+    airwalkPart = Instance.new("Part", workspace)
+    airwalkPart.Anchored = true
+    airwalkPart.CanCollide = true
+    airwalkPart.Size = Vector3.new(6, 1, 6)
+    airwalkPart.Transparency = 0.4
+    airwalkPart.Color = Color3.fromRGB(0, 255, 255)
+    airwalkPart.Material = Enum.Material.ForceField
+    airwalkPart.Name = "AirwalkPart"
+    airwalkConn = RunService.RenderStepped:Connect(function()
+        if char and char:FindFirstChild("HumanoidRootPart") then
+            airwalkPart.Position = char.HumanoidRootPart.Position - Vector3.new(0, 3.5, 0)
+        end
+    end)
+end
+local function disableAirwalk()
+    if airwalkConn then airwalkConn:Disconnect() end
+    if airwalkPart then airwalkPart:Destroy() end
+end
+
+-- // Add Toggle
+addToggle("Airwalk", enableAirwalk, disableAirwalk)
+
+-- // WalkSpeed Input
+local wsBox = Instance.new("TextBox", panel)
+wsBox.PlaceholderText = "WalkSpeed (default 16)"
+wsBox.Size = UDim2.new(0.9, 0, 0, 30)
+wsBox.Position = UDim2.new(0.05, 0, 0, contentY)
+wsBox.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+wsBox.TextColor3 = Color3.new(1, 1, 1)
+wsBox.Font = Enum.Font.Gotham
+wsBox.TextSize = 14
+Instance.new("UICorner", wsBox).CornerRadius = UDim.new(0, 6)
+contentY += 35
+
+wsBox.FocusLost:Connect(function()
+    local val = tonumber(wsBox.Text)
+    if val and player.Character and player.Character:FindFirstChild("Humanoid") then
+        player.Character.Humanoid.WalkSpeed = val
+    end
+end)
+
+-- // JumpPower Input
+local jpBox = Instance.new("TextBox", panel)
+jpBox.PlaceholderText = "JumpPower (default 50)"
+jpBox.Size = UDim2.new(0.9, 0, 0, 30)
+jpBox.Position = UDim2.new(0.05, 0, 0, contentY)
+jpBox.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+jpBox.TextColor3 = Color3.new(1, 1, 1)
+jpBox.Font = Enum.Font.Gotham
+jpBox.TextSize = 14
+Instance.new("UICorner", jpBox).CornerRadius = UDim.new(0, 6)
+contentY += 35
+
+jpBox.FocusLost:Connect(function()
+    local val = tonumber(jpBox.Text)
+    if val and player.Character and player.Character:FindFirstChild("Humanoid") then
+        player.Character.Humanoid.JumpPower = val
+    end
+end)
